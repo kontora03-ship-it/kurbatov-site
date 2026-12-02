@@ -19,8 +19,7 @@ header{position:absolute;top:32px;left:40px;right:40px;z-index:4;display:flex;ju
 @media(max-width:800px){.hero .hero-next{right:22px;bottom:28px}.hero .hud{bottom:64px}}
 
 /* 02 — Color. The original vector paths stay unchanged. */
-.color-band{--band-bg:#e52328;--band-ink:#fff;--band-symbol:#fff;position:relative;isolation:isolate;height:clamp(245px,27vw,340px);display:grid;place-items:center;background:var(--brand-red);color:var(--band-ink);overflow:hidden}
-.color-band::before{content:"";position:absolute;inset:clamp(8px,1vw,16px);z-index:-1;background:var(--band-bg);pointer-events:none}
+.color-band{--band-bg:#e52328;--band-ink:#fff;--band-symbol:#fff;position:relative;isolation:isolate;height:clamp(245px,27vw,340px);display:grid;place-items:center;background:var(--band-bg);color:var(--band-ink);overflow:hidden}
 .color-band[data-color="black"]{--band-bg:#1f1f1f;--band-ink:#fff;--band-symbol:#e52328}
 .color-band[data-color="white"]{--band-bg:#fff;--band-ink:#1f1f1f;--band-symbol:#e52328}
 .color-band .band-logo{display:block;width:clamp(230px,30vw,390px);height:auto;overflow:visible}
@@ -200,8 +199,7 @@ header,.band-index{font-weight:400}
 /* Shared, restrained motion across the presentation. */
 html{scroll-behavior:smooth}
 .motion-moving{will-change:translate,opacity}
-.color-band{transition:color .55s ease}
-.color-band::before{transition:background-color .55s cubic-bezier(.22,1,.36,1)}
+.color-band{transition:background-color .55s cubic-bezier(.22,1,.36,1),color .55s ease}
 .color-band .band-logo .band-symbol,.color-band .band-logo .band-wordmark{transition:fill .55s ease}
 .office-zoom img{transition:transform 1.15s cubic-bezier(.22,1,.36,1)}
 button,a,input{touch-action:manipulation}
@@ -209,7 +207,7 @@ button,a,input{touch-action:manipulation}
 @media(prefers-reduced-motion:reduce){
  html{scroll-behavior:auto}
  .motion-moving{will-change:auto}
- .color-band,.color-band::before,.color-band .band-logo .band-symbol,.color-band .band-logo .band-wordmark,.office-zoom img{transition:none}
+ .color-band,.color-band .band-logo .band-symbol,.color-band .band-logo .band-wordmark,.office-zoom img{transition:none}
 }
 
 /* Portfolio case motion: same timing, lift and stagger as case-motion.css. */
@@ -1074,7 +1072,7 @@ document.addEventListener('keydown',e=>{if(e.code==='Space'&&e.target.tagName!==
 window.incityAnimation={animations,pause:()=>{if(!paused)toggle()},seek:(ms)=>{animations.forEach(a=>{a.pause();a.currentTime=ms});paused=true}};
 if(matchMedia('(prefers-reduced-motion: reduce)').matches)window.incityAnimation.seek(11500);
 
-// One-second loop; a manual color selection pauses it until page reload.
+// Start from red when the section comes into view. Manual selection pauses the loop.
 (()=>{
  const band=document.querySelector('#color-band');
  const swatches=[...band.querySelectorAll('[data-band-color]')];
@@ -1087,9 +1085,16 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches)window.incityAnimation
  {rgb:'255 / 255 / 255',cmyk:'0 / 0 / 0 / 0',hex:'#FFFFFF',pantone:'Белая бумага'}
  ];
  function show(i){index=i;band.dataset.color=colors[i];swatches.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.bandColor===colors[i])));for(const key of ['rgb','cmyk','hex','pantone'])band.querySelector('#band-'+key).textContent=codes[i][key];band.querySelector('#band-cmyk-item').hidden=i===2;band.querySelector('#band-cmyk-label').textContent=i===0?'CMYK':'CMYK ≈';band.querySelector('#band-spot-item').hidden=i!==0;band.querySelector('#band-spot-label').textContent=i===2?'Материал':'Pantone ≈';band.querySelector('.band-print-note').textContent=i===0?'Pantone — ориентир, уточняется по вееру':i===1?'CMYK — расчётный, уточняется под условия печати':'Белый цвет бумаги / без нанесения краски'}
- function schedule(){clearTimeout(timer);if(manualSelection||!visible||document.hidden||reduced.matches)return;timer=setTimeout(()=>{show((index+1)%colors.length);schedule()},1000)}
+ function schedule(){clearTimeout(timer);if(manualSelection||!visible||document.hidden||reduced.matches)return;timer=setTimeout(()=>{show((index+1)%colors.length);schedule()},2400)}
  swatches.forEach((button,i)=>button.addEventListener('click',()=>{manualSelection=true;show(i);schedule()}));
- new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;schedule()},{threshold:.15}).observe(band);
+ const visibilityThreshold=.25;
+ new IntersectionObserver(([entry])=>{
+   const inView=entry.isIntersecting&&entry.intersectionRatio>=visibilityThreshold;
+   if(inView===visible)return;
+   visible=inView;
+   if(visible&&!manualSelection)show(0);
+   schedule();
+ },{threshold:visibilityThreshold}).observe(band);
  document.addEventListener('visibilitychange',schedule);
  reduced.addEventListener('change',schedule);
 })();
