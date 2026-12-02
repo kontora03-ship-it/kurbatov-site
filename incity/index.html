@@ -15,8 +15,8 @@ main{height:100svh;min-height:320px;position:relative;display:grid;place-items:c
 .draft{pointer-events:none;opacity:.65}.draft path,.draft rect{fill:none;stroke:var(--ink);stroke-width:.32;opacity:.6}.draft .axis{stroke-dasharray:3 2 .4 2;opacity:.3}.draft .accent{stroke:var(--red);opacity:.4}.draft .registration{stroke-width:.38;opacity:.8}.draft .bounding{stroke-dasharray:.6 1.2;opacity:.24}
 header{position:absolute;top:32px;left:40px;right:40px;z-index:4;display:flex;justify-content:space-between;color:var(--muted);font:10px "Golos Text",Arial,sans-serif;letter-spacing:.15em;text-transform:uppercase}.stage{width:min(68vw,990px)}@media(max-width:600px){header{top:24px;left:22px;right:22px;font-size:8px;letter-spacing:.08em}.stage{width:94vw}}
 
-:root{--bg:#fff;--ink:#1f1f1f}body{overflow-x:hidden;overflow-y:auto}.hero{position:relative;min-height:100svh;background:var(--bg)}.hero .hud,.hero .progress{position:absolute}.hero .hud{bottom:42px}.hero .hero-next{position:absolute;bottom:54px;right:40px;color:var(--muted);text-decoration:none;font-size:11px;letter-spacing:.06em}.hero-next:hover{color:var(--red)}
-@media(max-width:800px){.hero .hero-next{right:22px;bottom:28px}.hero .hud{bottom:64px}}
+:root{--bg:#fff;--ink:#1f1f1f}body{overflow-x:hidden;overflow-y:auto}.hero{position:relative;min-height:100svh;background:var(--bg)}.hero .hud,.hero .progress{position:absolute}.hero .hero-next{position:absolute;bottom:54px;right:40px;color:var(--muted);text-decoration:none;font-size:11px;letter-spacing:.06em}.hero-next:hover{color:var(--red)}
+@media(max-width:800px){.hero .hero-next{right:22px;bottom:28px}}
 
 /* 02 — Color. The original vector paths stay unchanged. */
 .color-band{--band-bg:#e52328;--band-ink:#fff;--band-symbol:#fff;position:relative;isolation:isolate;height:clamp(245px,27vw,340px);display:grid;place-items:center;background:var(--band-bg);color:var(--band-ink);overflow:hidden}
@@ -234,14 +234,23 @@ button,a,input{touch-action:manipulation}
  .pattern-build-art.pattern-arrival{width:300%;max-width:none}
 }
 
-.hero-lockup{display:grid;justify-items:center;min-width:0}
-.hero-download{margin-top:clamp(12px,2.4vh,24px)}
-.hero-download{position:relative;z-index:3;display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:48px;padding:12px 21px;border-radius:999px;background:var(--brand-red);color:#fff;font-size:13px;font-weight:700;line-height:1.2;text-decoration:none;transition:box-shadow .2s,transform .2s}
+.hero{--hero-hud-bottom:42px}
+.hero .hud{bottom:var(--hero-hud-bottom)}
+.hero main{--hero-stage-width:min(68vw,990px);grid-template-rows:1fr auto 1fr;padding-bottom:calc(var(--hero-hud-bottom) + 52px)}
+.hero-lockup{display:contents}
+.hero .stage{grid-row:2;width:var(--hero-stage-width)}
+/* Center from the visible logo edge, accounting for clear space in the SVG. */
+.hero-download{grid-row:3;position:relative;z-index:3;display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:48px;padding:12px 21px;border:1px solid var(--brand-red);border-radius:999px;background:transparent;color:var(--brand-red);font-size:13px;font-weight:700;line-height:1.2;text-decoration:none;translate:0 calc(var(--hero-stage-width) * -.0606);transition:background-color .2s}
+body.dark .hero-download{color:#fff}
 .hero-download svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
 .hero-download:focus-visible{outline:2px solid currentColor;outline-offset:3px}
-@media(hover:hover) and (prefers-reduced-motion:no-preference){.hero-download:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(229,35,40,.28)}}
-@media(max-height:360px) and (max-width:800px){.hero .hud{bottom:52px}}
-@media(max-height:520px){.hero main{padding-bottom:clamp(72px,24svh,110px)}.hero .stage{width:min(68vw,88svh,990px)}}
+@media(hover:hover){.hero-download:hover{background:rgba(229,35,40,.08)}}
+@media(min-width:801px) and (min-height:640px){.hero main{padding-top:40px}}
+@media(max-width:800px){.hero{--hero-hud-bottom:64px}}
+@media(max-width:600px){.hero main{--hero-stage-width:94vw}}
+@media(max-height:520px){.hero main{--hero-stage-width:min(68vw,88svh,990px)}}
+@media(max-height:360px) and (max-width:800px){.hero{--hero-hud-bottom:52px}}
+@media(prefers-reduced-motion:reduce){.hero-download{transition:none}}
 
 .page-title{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
